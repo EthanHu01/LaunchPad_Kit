@@ -4,15 +4,12 @@
 #include "WiFi.h"
 #include "WebServer.h"
 
-//your network name and password
-char ssid[] = "COAP-STATION";
-char password[] = "depot05101";
+// Enter your network credentials here
+char ssid[] = "YOUR_SSID";
+char password[] = "YOUR_PASSWORD";
 
 // CHANGE THIS TO YOUR OWN UNIQUE VALUE
 static uint8_t mac[6] = { 0x02, 0xAA, 0xBB, 0xCC, 0x00, 0x22 };
-
-// CHANGE THIS TO MATCH YOUR HOST NETWORK
-static uint8_t ip[4] = { 192, 168, 1, 210 }; // area 51!
 
 /* all URLs on this server will start with /buzz because of how we
  * define the PREFIX value.  We also will listen on port 80, the
@@ -22,6 +19,9 @@ WebServer webserver(PREFIX, 80);
 
 /* the piezo speaker on the Danger Shield is on PWM output pin #3 */
 #define BUZZER_PIN 24
+
+// The red LED on the CC3200 LaunchPad is connected to pin 9
+#define RED_LED 9
 
 /* this is the number of microseconds to wait after turning the
  * speaker on before turning it off. */
@@ -86,40 +86,36 @@ void buzzCmd(WebServer &server, WebServer::ConnectionType type, char *, bool)
     P(message) = 
 "<!DOCTYPE html><html><head>"
   "<title>Grove Starter Kit For CC3200 LaunchPad</title>"
-  "<link href='https://code.jquery.com/ui/1.11.1/themes/smoothness/jquery-ui.css' rel=stylesheet />"
-  "<script src='https://code.jquery.com/jquery-1.11.1.min.js'></script>"
-  "<script src='https://code.jquery.com/ui/1.11.1/jquery-ui.min.js'></script>"
-  "<style> #slider { margin: 10px; } </style>"
+  "<link rel=\"stylesheet\" href=\"https://ajax.googleapis.com/ajax/libs/jqueryui/1.13.2/themes/smoothness/jquery-ui.css\">"
+  "<script src=\"https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js\"></script>"
+  "<script src=\"https://ajax.googleapis.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js\"></script>"
   "<style type='text/css'>"
-	"a {"  
-        "background-color: #dcdcdc;"		
+    "#slider { margin: 10px; }"
+	"a {"
+        "background-color: #dcdcdc;"
 		"cursor: pointer;"
 		"border-top: solid 2px #eaeaea;"
 		"border-left: solid 2px #eaeaea;"
 		"border-bottom: solid 2px #777;"
 		"border-right: solid 2px #777;"
-		"padding: 5px 5px;   	"
+		"padding: 5px 5px;"
 		"}"
 	"a.down {"
-        "background-color: #dc143c;"		
+        "background-color: #dc143c;"
 		"border-top: solid 2px #777;"
 		"border-left: solid 2px #777;"
 		"border-bottom:solid 2px  #eaeaea;"
 		"border-right: solid 2px #eaeaea;"
 		"}"
   "</style>"
-
-  "<script>"
+  "<script type='text/javascript'>"
     "var state = 1;"
-    "function changeBuzz(event, ui) { $('#indicator').text(ui.value); $.post('/cc3200', { buzz: ui.value } ); }"    
+    "function changeBuzz(event, ui) { $('#indicator').text(ui.value); $.post('/cc3200', { buzz: ui.value } ); }"
     "$(document).ready(function(){"
-	  "$('a#button').click(function(){" 
-	      "$(this).toggleClass('down');" 		  		   
-	      "$.post('/cc3200', { red_led: state } );"		  
-	      "if(state == 0)" 
-	          "{state = 1;}"
-              "else if(state == 1)"
-                  "{state = 0;}"
+	  "$('a#button').click(function(){"
+	      "$(this).toggleClass('down');"
+	      "$.post('/cc3200', { red_led: state } );"
+	      "state = 1 - state;"
 	  "});"
 	  "$('#slider').slider({min: 0, max:8000, change:changeBuzz});"
 	"});"
